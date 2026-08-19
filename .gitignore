@@ -1,0 +1,11 @@
+# Visual Studio build outputs
+.vs/
+*.user
+*.suo
+*.vcxproj.user
+x64/
+Debug/
+Release/
+
+# Runtime logs
+logs/*.log
