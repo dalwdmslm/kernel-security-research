@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -71,6 +72,14 @@ std::string MachineToString(std::uint16_t machine) {
         return it->second;
     }
     return "Unknown";
+}
+
+bool HasSysExtension(const std::filesystem::path& path) {
+    std::string ext = path.extension().string();
+    std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+    return ext == ".sys";
 }
 
 } // namespace
@@ -152,7 +161,7 @@ AnalysisResult DriverAnalyzer::Analyze(const std::filesystem::path& path) const 
         return result;
     }
 
-    result.kernelDriverCandidate = (path.extension() == ".sys") || (subsystem == kSubsystemNative);
+    result.kernelDriverCandidate = HasSysExtension(path) || (subsystem == kSubsystemNative);
     if (!result.kernelDriverCandidate) {
         result.findings.emplace_back("File is a valid PE image but does not look like a kernel-mode driver.");
     }
